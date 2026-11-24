@@ -1,45 +1,43 @@
 import { useState , useEffect, useMemo} from "react";
 import { Box , Typography , Avatar } from "@mui/material";
 import { DataGrid, GridColDef } from '@mui/x-data-grid';
-import Product from "../../interfaces/ProductInterface"
-import fetchWithValidation from "../../utils/Api/fetchWithValidation";
-import { AdminProductsActions } from "../../utils/AdminActions/AdminProductsActions";
+import Product from "../../../interfaces/ProductInterface"
+import { AdminProductsActions } from "../../../utils/AdminActions/AdminProductsActions";
+import { useAppDispatch } from "../../../Redux/ReduxHooks";
+import { openSnackBar } from "../../../Redux/ReduxPopupSlice";
+import {fetchProducts} from "./ApiCalls"
+import * as styles from "../Styles"
+// import * as constants from "./Constants"
 
 export default function ManageProductsPage(){
 
+    const dispatch = useAppDispatch()
     const [productsList, setProductsList] = useState<Product[]>([])
     const [refresh, setRefresh] = useState<boolean>(false)
     const [maxRows , setMaxRows] = useState<number>(0)
     const [paginationModel, setPaginationModel ] = useState({page:0,pageSize:6})
 
-    useEffect(() => {
+    useEffect( () => {
         
-        const fetchProducts = async () => {
-            try {
-                const responce = await fetchWithValidation(`${import.meta.env.VITE_API_URL}/products/page/${paginationModel.page+1}`,
-                {
-                    method: "GET",
-                    credentials: "include"
-                })
+        const handleFetchProducts = async () => {
+        
+            const data = await fetchProducts(paginationModel)
+            if( data!==null ){
+                setProductsList(data.Products)
 
-                if (responce.ok) {
-                    const data = await responce.json()
-                    
-                    setProductsList(data.Products)
+                setMaxRows( ( data.MaxPage )*( data.ProductsPerPage ) )
+            
+            }else{
 
-                    setMaxRows( ( data.MaxPage )*( data.ProductsPerPage ) )
-                
-                } else {
-
-                    console.log("failed to fetch the users");
-                }
-
-            } catch (error) {
-                console.error("network error", error);
+                dispatch( openSnackBar({    //open the snackbar alert - successfull
+                    message: "failed to fetch the users",
+                    severity: "error" ,
+                }))                
+                console.log("failed to fetch the users")
             }
         }
 
-        fetchProducts()
+        handleFetchProducts()
     }, [ paginationModel.page , refresh])   //fetch again when page changes, or when refresh- after every admin action
 
         
@@ -57,9 +55,9 @@ export default function ManageProductsPage(){
     ], [] )
 
     return (
-        <Box className="manage-products-page" sx={{ design:'flex' , height:450 , width:'100%', marginTop: '50px'}}>
+        <Box className="manage-products-page" sx={styles.pageBox}>
             
-            <Typography variant='h4' component='h4' sx={{textAlign:'center' , mt:3 , mb:3}}>
+            <Typography variant='h4' component='h4' sx={styles.pageTitle}>
                 manage products - admin only
             </Typography>
                 

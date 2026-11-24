@@ -1,4 +1,4 @@
-import { SxProps, Theme } from '@mui/material';
+import { SxProps, Theme } from "@mui/material";
 
 export const ProductCardStyle: SxProps<Theme> = {
     width: '100%',
@@ -8,5 +8,4 @@ export const ProductCardStyle: SxProps<Theme> = {
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'center',
-};
-
+}

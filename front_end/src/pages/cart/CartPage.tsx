@@ -183,8 +183,7 @@ export default function CartPage(){
                                 <Card className="prodCard" sx={{ ...ProductCardStyle, backgroundColor: outOfStock ? CartConstants.OutOfStockColor : 'white', opacity: outOfStock ? CartConstants.OutOfStockOpacity : CartConstants.InStockOpacity  }}>                                    
                                     <CardMedia  
                                         component="img" 
-                                        image={ item.ProductPhotoURL }
-                                        alt=""
+                                        image={ item.ProductPhotoURL || CartConstants.defaultKitImage}
                                         sx={ CartStyles.cardImageSx }
                                     />
                                     <CardContent>

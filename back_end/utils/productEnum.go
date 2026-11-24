@@ -21,7 +21,7 @@ func IsValidDesign(design string) bool {
 
 func IsValidYear(year int) bool{
     return ( year<=MaxYear && year>=MinYear )
-
+    
 }
 
 func GetValidYears() []int{

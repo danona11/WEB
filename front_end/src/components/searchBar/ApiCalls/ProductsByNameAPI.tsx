@@ -1,22 +1,23 @@
 import fetchWithValidation from "../../../utils/Api/fetchWithValidation";
 import CartItem from "../../../interfaces/CartItemInterface";
 
-export const CallGetProductsByNameAPI = async( prodName:string ): Promise<CartItem[]> => {
+export const CallGetProductsByNameAPI = async( prodName:string , page:number ): Promise<{ prodsList:CartItem[] , maxPage:number}> => {
         
     try {
-        const responce = await fetchWithValidation(`${import.meta.env.VITE_API_URL}/getProductById/${prodName}`, {
+        const responce = await fetchWithValidation(`${import.meta.env.VITE_API_URL}/searchProductsByName/${prodName}`, {
             method: "GET",
             credentials: "include"
         })
 
         if (responce.ok) {
             const data = await responce.json()
-            return data.Products || []
+            return { prodsList: ( data.Products ) , maxPage:( data.MaxPage ) }
+        
+        }else{
+            return { prodsList: [] , maxPage: 1 }
         }
-        return []
-
     } catch (error) {
         console.error("network error", error)
-        return []
+        return { prodsList: [] , maxPage: 1 }
     }
 }

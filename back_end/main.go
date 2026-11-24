@@ -31,8 +31,8 @@ func main() {
 
 //publicRoutes - no need for authentication, so no need for the requireAuth middleware:
 	publicRoutes := router.Group("/")
-	publicRoutes.POST("/signup", controllers.SendSignUp)
-	publicRoutes.POST("/login", controllers.SendLogin)
+	publicRoutes.POST("/signup", controllers.PostSignup)
+	publicRoutes.POST("/login", controllers.PostLogin)
 
 
 //PROTECTEDROUTES - will activate requireAuth for all authorized requests
@@ -44,7 +44,8 @@ func main() {
 	protectedRoutes.POST("/logout", controllers.Logout)
 	protectedRoutes.GET("/users/page/:page", controllers.GetUsers)
 	protectedRoutes.DELETE("/deleteUser/:id", controllers.DeleteUser)
-
+	protectedRoutes.GET("/searchUserById/:id", controllers.SearchUserByID)
+	protectedRoutes.GET("/searchUsersByName/:name", controllers.SearchUsersByName)
 
 	//products controllers:
 	protectedRoutes.POST("/addProduct", controllers.CreateProduct)
@@ -52,14 +53,14 @@ func main() {
 	protectedRoutes.DELETE("/deleteProduct/:id", controllers.DeleteProduct)
 	protectedRoutes.GET("/products", controllers.GetProductsPagination)
 	protectedRoutes.GET("/products/page/:page", controllers.GetProductsPagination)
-	protectedRoutes.GET("/productById/:id", controllers.SearchProductByID)
-	protectedRoutes.GET("/productsByName/:name", controllers.SearchProductByName)
-
+	protectedRoutes.GET("/searchProductById/:id", controllers.SearchProductByID)
+	protectedRoutes.GET("/searchProductsByName/:name/page/:page", controllers.SearchProductByName)
+	protectedRoutes.GET("/getProductsCategories", controllers.GetProductValidFields)
 
 	//receipts controllers:
 	protectedRoutes.POST("/checkOutCart", controllers.CreateReceipt)
 	protectedRoutes.GET("/userReceipts", controllers.GetUsersReceipts)
 
 	//start the app:
-	router.Run("localhost:8080") 
+	router.Run("localhost:8080")
 }

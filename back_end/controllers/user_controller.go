@@ -63,7 +63,48 @@ func GetUsers(ctx *gin.Context){ //gin.context = all the info about the request
 
 }
 
-func SendLogin(ctx *gin.Context) {
+func PostSignup(ctx *gin.Context) {
+
+	var userDetails models.User
+
+	err := ctx.Bind(&userDetails)
+	if err != nil { //couldnt bind into userDetails
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "user details unaccesptable"})
+		return
+	}
+
+	found := initializers.DB_ptr.First(&userDetails, "user_name = ?", userDetails.UserName)
+	if found == nil{
+		ctx.JSON(http.StatusConflict, gin.H{"error": "username already exists"})
+		return
+	}
+
+	//bcrypt will hash the users passwords in the db: will generate a 22dig salt, and encrypt the password to a combined string of the both: (salt+hash)
+	hash, err := bcrypt.GenerateFromPassword([]byte(userDetails.Password), 10) //10(cost)- how slow the hashing alg will be
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "failed to hash the password"})
+		return
+	}
+
+	newUser := models.User{
+		UserName: userDetails.UserName,
+		Email:    userDetails.Email,
+		Password: string(hash),
+		Permissions: false,
+	}
+
+	result := initializers.DB_ptr.Create(&newUser)
+
+	if result.Error != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "failed to register new user"})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{"messge": "new user registerd and saved in tha database"})
+}
+
+
+func PostLogin(ctx *gin.Context) {
 
 	var login_input dto.LoginRequest
 
@@ -115,45 +156,6 @@ func SendLogin(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, gin.H{ "user": userResponse })
 }
 
-func SendSignUp(ctx *gin.Context) {
-
-	var userDetails models.User
-
-	err := ctx.Bind(&userDetails)
-	if err != nil { //couldnt bind into userDetails
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "user details unaccesptable"})
-		return
-	}
-
-	found := initializers.DB_ptr.First(&userDetails, "user_name = ?", userDetails.UserName)
-	if found == nil{
-		ctx.JSON(http.StatusConflict, gin.H{"error": "username already exists"})
-		return
-	}
-
-	//bcrypt will hash the users passwords in the db: will generate a 22dig salt, and encrypt the password to a combined string of the both: (salt+hash)
-	hash, err := bcrypt.GenerateFromPassword([]byte(userDetails.Password), 10) //10(cost)- how slow the hashing alg will be
-	if err != nil {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "failed to hash the password"})
-		return
-	}
-
-	newUser := models.User{
-		UserName: userDetails.UserName,
-		Email:    userDetails.Email,
-		Password: string(hash),
-		Permissions: false,
-	}
-
-	result := initializers.DB_ptr.Create(&newUser)
-
-	if result.Error != nil {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "failed to register new user"})
-		return
-	}
-
-	ctx.JSON(http.StatusOK, gin.H{"messge": "new user registerd and saved in tha database"})
-}
 
 // validate the user is who he is, so that when a user does an important task, it is defiently him.
 func Validate(ctx *gin.Context) {
@@ -221,62 +223,43 @@ func DeleteUser(ctx *gin.Context) {
 	ctx.JSON(200, gin.H{"message": "successfully deleted user"})
 }
 
-/*
-func CreateUser(ctx *gin.Context) {
-	var newUser models.postgersStructures.User
 
-	err := ctx.BindJSON(&newUser)
+func SearchUserByID(ctx *gin.Context) {
+	//getting the products id off the URL:
+	id_str := ctx.Param("id")
+	
+	prod_id, err := strconv.ParseUint(id_str, 10, 64)
 	if err != nil {
-		ctx.JSON(http.StatusBadRequest,
-			gin.H{"error": "user info not valid"})
-
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "invalid product ID"})
 		return
 	}
 
-	//INSERT newuser by its pointer into users table:
-	result := initializers.DB_ptr.Create(&newUser)
+	var user models.Product
+	//will show the first user that meets the search conditions:
+	result := initializers.DB_ptr.Where("user_id = ?", prod_id).First(&user)
 	if result.Error != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "failed to fetch products"})
 		return
 	}
 
-	ctx.IndentedJSON(http.StatusCreated, newUser)
+	ctx.JSON(200, gin.H{"User": user})
 }
 
-func GetUserById(id uint) (*models.postgersStructures.User, error) {
 
-	var users_list []models.postgersStructures.User
 
-	//select * from users => into a list(users_list)
-	result := initializers.DB_ptr.Find(&users_list)
+
+func SearchUsersByName(ctx *gin.Context) {
+	//getting the products id off the URL:
+	prodName := ctx.Param("name")
+
+	var prodsList []models.Product
+
+	//will show all the products that have that string: (ilike = not case sensetive)
+	result := initializers.DB_ptr.Where("product_name ILIKE ?", "%"+prodName+"%").Limit(viper.GetInt("pagination_per_page")).Find(&prodsList)
 	if result.Error != nil {
-		return nil, result.Error
-	}
-	fmt.Print(users_list)
-
-	for i, User := range users_list {
-		if User.User_id == id {
-			return &users_list[i], nil //will return the pointer to the User with that id , and no error
-		}
-	}
-	return nil, errors.New("User not found")
-}
-
-func UserById(ctx *gin.Context) {
-	ids := ctx.Param("User_id")
-
-	id, err := strconv.Atoi(ids)
-
-	if err != nil {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "User id has to be a whole positive number"}) //error
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "failed to fetch products"})
 		return
 	}
 
-	User, err := GetUserById(uint(id))
-
-	if err != nil {
-		ctx.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
-		return
-	}
-	ctx.IndentedJSON(http.StatusOK, User)
+	ctx.JSON(200, gin.H{"Products": prodsList})
 }
-*/

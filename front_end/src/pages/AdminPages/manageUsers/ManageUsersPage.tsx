@@ -1,14 +1,13 @@
 import {Box,Button,Typography} from "@mui/material";
 import { DataGrid, GridColDef } from "@mui/x-data-grid";
 import { FormEvent, useMemo, useState , useEffect} from "react";
-import Users from "../../interfaces/UserInterface"
-import fetchWithValidation from "../../utils/Api/fetchWithValidation";
-import {AdminUsersActions} from "../../utils/AdminActions/AdminUsersActions";
-import { useAppDispatch } from "../../Redux/ReduxHooks";
-import { openSnackBar } from "../../Redux/ReduxPopupSlice";
-import DialogAddUsers from "../../components/popups/DialogAddUser";
-
-
+import Users from "../../../interfaces/UserInterface"
+import {AdminUsersActions} from "../../../utils/AdminActions/AdminUsersActions";
+import { useAppDispatch } from "../../../Redux/ReduxHooks";
+import { openSnackBar } from "../../../Redux/ReduxPopupSlice";
+import DialogAddUsers from "../../../components/popups/DialogAddUser";
+import {fetchUsers} from "./ApiCalls"
+import * as styles from "../Styles"
 export default function ManageUsersPage(){
 
     const [usersList, setUsersList] = useState<Users[]>([])
@@ -16,45 +15,32 @@ export default function ManageUsersPage(){
     const [maxRows , setMaxRows] = useState<number>(0)
     const [paginationModel, setPaginationModel ] = useState({page:0,pageSize:6})
     const [openAddDiaglog , setOpenAddDiaglog] = useState<boolean>(false)
-    
 
     const dispatch = useAppDispatch()
 
     useEffect(() => {
 
-        const fetchUsers = async() => {
-            try{
-                const responce = await fetchWithValidation(`${import.meta.env.VITE_API_URL}/users/page/${paginationModel.page+1}`, {
-                    method: "GET",
-                    credentials: "include"
-                })
-                if (responce.ok) {
-                    const data = await responce.json()
-                    
-                    setUsersList(data.Users)
+        const handleFetchUsers = async () => {
+        
+            const data = await fetchUsers(paginationModel)
+            if( data!==null ){
+                setUsersList(data.Users)
                         
-                    setMaxRows( ( data.MaxPage )*( data.UsersPerPage ) )
+                setMaxRows( ( data.MaxPage )*( data.UsersPerPage ) )
+            
+            }else{
 
-                } else {
-                    dispatch( openSnackBar({    //open the snackbar alert - successfull
-                        message: 'error loading users',
-                        severity: "error" ,
-                    }))
-                    console.log("failed to fetch the users");
-                }
-
-            } catch (error) {
-                console.error("network error", error)
                 dispatch( openSnackBar({    //open the snackbar alert - successfull
-                    message: "network error",
+                    message: "failed to fetch the users",
                     severity: "error" ,
-                }))
+                }))                
+                console.log("failed to fetch the users")
             }
         }
 
-        fetchUsers()
-    },[ paginationModel.page , refresh ])
+        handleFetchUsers()
 
+    },[ paginationModel.page , refresh ])
 
     const columns = useMemo<GridColDef<Users>[]>( () => [
         {field:'UserID' , headerName: 'id' , width:50 },
@@ -67,9 +53,9 @@ export default function ManageUsersPage(){
     
 
     return (
-        <Box className="manage-users-page" sx={{ height:430,width:'100%', textAlign: 'center', marginTop: '50px'}}>
+        <Box className="manage-users-page" sx={styles.pageBox}>
 
-            <Typography variant='h4' component='h4' sx={{textAlign:'center' , mt:3 , mb:3}}>
+            <Typography variant='h4' component='h4' sx={styles.pageTitle}>
                 manage products - admin only
             </Typography>
 
