@@ -7,6 +7,8 @@ import { useAppDispatch } from "../../../Redux/ReduxHooks";
 import { openSnackBar } from "../../../Redux/ReduxPopupSlice";
 import {fetchProducts} from "./ApiCalls"
 import * as styles from "../manageUsers/Styles"
+import SearchBar from "../../../components/searchBar/SearchBar";
+import CartItem from "../../../interfaces/CartItemInterface";
 // import * as constants from "./Constants"
 
 export default function ManageProductsPage(){
@@ -16,9 +18,13 @@ export default function ManageProductsPage(){
     const [refresh, setRefresh] = useState<boolean>(false)
     const [maxRows , setMaxRows] = useState<number>(0)
     const [paginationModel, setPaginationModel ] = useState({page:0,pageSize:6})
+    const [isSearching , setIsSearching] = useState<Boolean>(false)
+    const [maxPage, setMaxPage] = useState<number>(1)
 
     useEffect( () => {
-        
+                
+        if (isSearching) return
+
         const handleFetchProducts = async () => {
         
             const data = await fetchProducts(paginationModel)
@@ -38,9 +44,20 @@ export default function ManageProductsPage(){
         }
 
         handleFetchProducts()
-    }, [ paginationModel.page , refresh])   //fetch again when page changes, or when refresh- after every admin action
+    }, [ paginationModel.page , refresh , isSearching ])   //fetch again when page changes, or when refresh- after every admin action
 
-        
+    const handleShowSearch = ( result: {prodsList: CartItem[] , maxPage:number } | null  ) => {
+            
+        if( result !== null ){
+            
+            setIsSearching(true)
+            setProductsList( result.prodsList )
+            setMaxPage( result.maxPage * paginationModel.pageSize )
+
+        }else{
+            setIsSearching(false)
+        }
+    }   
     const columns = useMemo<GridColDef<Product>[]>( () => [
 
         { field: 'ProductID' , headerName: 'id' , width:50 },
@@ -56,6 +73,8 @@ export default function ManageProductsPage(){
 
     return (
         <Box className="manage-products-page" sx={styles.pageBox}>
+            
+            <SearchBar onSubmitSearch={handleShowSearch} searchType={"products"}  page={paginationModel.page + 1} setPage={ newPage => ( setPaginationModel( (prev) => ({ ...prev,page: newPage -1 }) ) ) } />
             
             <Typography variant='h4' component='h4' sx={styles.pageTitle}>
                 manage products - admin only

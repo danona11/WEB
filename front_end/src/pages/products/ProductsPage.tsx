@@ -184,11 +184,10 @@ export default function ProductsPage() {
         }
     }
 
-
     return (
         <Box className="productsPageBox" sx={ Styles.pageBoxSx }>
 
-            <SearchBar onSubmitSearch={handleShowSearch} page={page} setPage={ setPage } />
+            <SearchBar onSubmitSearch={handleShowSearch} searchType={"products"}  page={page} setPage={ setPage } />
 
             <Grid container spacing={3} sx={ GridContainerStyle }>
                 

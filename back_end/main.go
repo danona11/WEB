@@ -45,7 +45,7 @@ func main() {
 	protectedRoutes.GET("/getUsers/page/:page", controllers.GetUsers)
 	protectedRoutes.DELETE("/deleteUser/:id", controllers.DeleteUser)
 	protectedRoutes.GET("/searchUserById/:id", controllers.SearchUserByID)
-	protectedRoutes.GET("/searchUsersByName/:name", controllers.SearchUsersByName)
+	protectedRoutes.GET("/searchUsersByName/:name/page/:page", controllers.SearchUsersByName)
 
 	//products controllers:
 	protectedRoutes.POST("/addProduct", controllers.CreateProduct)

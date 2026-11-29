@@ -1,24 +1,26 @@
 import DebouncedTextField from "../DebouncedTextField";
-import { useEffect, useState } from "react"
+import { SetStateAction, useEffect, useState } from "react"
 import { CallGetProductByIdAPI } from "./ApiCalls/ProductByIdAPI";
 import { CallGetProductsByNameAPI } from "./ApiCalls/ProductsByNameAPI";
-import SearchInputInterface from "../../interfaces/SearchbarInputInterface";
+import { CallGetUserByIdAPI } from "./ApiCalls/UserByIdAPI";
+import { CallGetUsersByNameAPI } from "./ApiCalls/UsersByNameAPI";
+import {SearchBarInput} from "../../interfaces/SearchbarInput";
 
-export default function SearchBar( { onSubmitSearch , page , setPage }:SearchInputInterface )
-    {
+export default function SearchBar( { onSubmitSearch , searchType , page , setPage }:SearchBarInput )
+{
 
     const [ searchInoput , setSearchInput ] = useState<string>("")
+
+    useEffect(() => {   //back to page1 only when the search text changes, not when search is selected
+        setPage(1)
+    }, [ searchInoput ])
     
-    const handleNewSearch = ( newSearch:string ) => {
-        setSearchInput(newSearch)
-
-        setPage(1)//reset the page back to the initial search
-    }
-
     useEffect(() =>{
         
-        const callSearchProduct = async() =>{
+        const callSearch = async() =>{
 
+            if ( !searchType )  return
+            
             const cleaned = searchInoput.trim()
             if (cleaned === "") {
 
@@ -28,26 +30,38 @@ export default function SearchBar( { onSubmitSearch , page , setPage }:SearchInp
 
             const searchIsID = Number(cleaned)
 
-           if ( isNaN( searchIsID ) ){     //if the search is by name(string)
+            if ( isNaN( searchIsID ) ){     //if the search is by name(string)
 
-                const call = await CallGetProductsByNameAPI( cleaned , page )
-                onSubmitSearch( call )
-
+                if ( searchType === "products" ) {
+                    const call = await CallGetProductsByNameAPI( cleaned , page )
+                    onSubmitSearch(call)
+                } else {
+                    const call = await CallGetUsersByNameAPI( cleaned , page )
+                    onSubmitSearch(call)
+                }
             }else{                               //the search is by id(int)
 
                 if( searchIsID > 0 ){
 
-                    const call = await CallGetProductByIdAPI( searchIsID )
-                    onSubmitSearch({ prodsList: call, maxPage: 1 })
-                
+                    if( searchType === "products" ){
+
+                        const call =  await CallGetProductByIdAPI( searchIsID )
+                        onSubmitSearch( {prodsList:call , maxPage:1} )
+
+                    }else{
+                        const call = await CallGetUserByIdAPI( searchIsID )
+                        onSubmitSearch( {usersList:call , maxPage:1} )
+                    }
+                    
                 }else{
-                    onSubmitSearch( { prodsList: [] , maxPage: 1 } )
+                    ( searchType === "products" ) ? onSubmitSearch( { prodsList: [] , maxPage: 1 } ) : onSubmitSearch( { usersList: [] , maxPage: 1 } )
                 }
             }
         }
-        callSearchProduct()
+        
+        callSearch()
 
-    } , [ searchInoput , page ] )//every time the debounced text field chooses to refresh- fetch the products matching the search
+    } , [ searchInoput , page , searchType ] )//every time the debounced text field chooses to refresh- fetch the products matching the search
 
     return(
 
@@ -56,7 +70,5 @@ export default function SearchBar( { onSubmitSearch , page , setPage }:SearchInp
             type="text"
             setValue={setSearchInput}
         />
-
     )
-    
 }
