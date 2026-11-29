@@ -42,7 +42,7 @@ func main() {
 
 	//user controllers:
 	protectedRoutes.POST("/logout", controllers.Logout)
-	protectedRoutes.GET("/users/page/:page", controllers.GetUsers)
+	protectedRoutes.GET("/getUsers/page/:page", controllers.GetUsers)
 	protectedRoutes.DELETE("/deleteUser/:id", controllers.DeleteUser)
 	protectedRoutes.GET("/searchUserById/:id", controllers.SearchUserByID)
 	protectedRoutes.GET("/searchUsersByName/:name", controllers.SearchUsersByName)
@@ -51,10 +51,9 @@ func main() {
 	protectedRoutes.POST("/addProduct", controllers.CreateProduct)
 	protectedRoutes.PUT("/updateProduct/:id", controllers.UpdateProduct)
 	protectedRoutes.DELETE("/deleteProduct/:id", controllers.DeleteProduct)
-	protectedRoutes.GET("/products", controllers.GetProductsPagination)
-	protectedRoutes.GET("/products/page/:page", controllers.GetProductsPagination)
+	protectedRoutes.GET("/getProducts/page/:page", controllers.GetProductsPagination)
 	protectedRoutes.GET("/searchProductById/:id", controllers.SearchProductByID)
-	protectedRoutes.GET("/searchProductsByName/:name/page/:page", controllers.SearchProductByName)
+	protectedRoutes.GET("/searchProductsByName/:name/page/:page", controllers.SearchProductsByName)
 	protectedRoutes.GET("/getProductsCategories", controllers.GetProductValidFields)
 
 	//receipts controllers:

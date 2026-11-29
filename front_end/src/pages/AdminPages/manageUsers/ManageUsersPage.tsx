@@ -5,9 +5,10 @@ import Users from "../../../interfaces/UserInterface"
 import {AdminUsersActions} from "../../../utils/AdminActions/AdminUsersActions";
 import { useAppDispatch } from "../../../Redux/ReduxHooks";
 import { openSnackBar } from "../../../Redux/ReduxPopupSlice";
-import DialogAddUsers from "../../../components/popups/DialogAddUser";
+import DialogAddUser from "./DialogAddUser";
 import {fetchUsers} from "./ApiCalls"
-import * as styles from "../Styles"
+import * as styles from "./Styles"
+
 export default function ManageUsersPage(){
 
     const [usersList, setUsersList] = useState<Users[]>([])
@@ -56,11 +57,11 @@ export default function ManageUsersPage(){
         <Box className="manage-users-page" sx={styles.pageBox}>
 
             <Typography variant='h4' component='h4' sx={styles.pageTitle}>
-                manage products - admin only
+                manage users - admin only
             </Typography>
 
             <Button align-self="flex-left" variant="contained" onClick={ () => setOpenAddDiaglog(true) }>ADD User</Button>
-            <DialogAddUsers open={openAddDiaglog} onClose={ ()=> setOpenAddDiaglog(false) } setRefresh={setRefresh} />
+            <DialogAddUser open={openAddDiaglog} onClose={ ()=> setOpenAddDiaglog(false) } setRefresh={setRefresh} />
 
             <DataGrid 
                 rows={usersList} 

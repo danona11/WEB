@@ -1,18 +1,17 @@
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, ToggleButton, Typography } from "@mui/material";
-import DebouncedTextField from "../DebouncedTextField";
+import DebouncedTextField from "../../../components/DebouncedTextField";
 import { FormEvent, useState } from "react";
-import fetchWithValidation from "../../utils/Api/fetchWithValidation";
-import { useAppDispatch } from "../../Redux/ReduxHooks";
-import { openSnackBar } from "../../Redux/ReduxPopupSlice";
-import AddDialogInterface from '../../interfaces/DialogInterface'
-
-
+import fetchWithValidation from "../../../utils/Api/fetchWithValidation";
+import { useAppDispatch } from "../../../Redux/ReduxHooks";
+import { openSnackBar } from "../../../Redux/ReduxPopupSlice";
+import AddDialogInterface from '../../../interfaces/DialogInterface'
+import {DialogStyles} from "./Styles"
+import {DialogAddUsersFields} from "./Constants"
 export default function DialogAddProduct( props:AddDialogInterface ){           
       
-    const [productTeam , setProductTeam] = useState<string>("")
-    const [productDesign , setProductDesign] = useState<string>("")
-    const [productYear , setProductYear] = useState<string>("")
-    const [productName , setProductName] = useState<string>(`${productTeam} ${productDesign} ${productYear}`)
+    const [userName , setUserName] = useState<string>("")
+    const [email , setEmail] = useState<string>("")
+    const [password , setPassword] = useState<string>("")
     
     const dispatch = useAppDispatch()
 
@@ -26,9 +25,9 @@ export default function DialogAddProduct( props:AddDialogInterface ){
                     "Content-Type": "application/json",
                 },
                 body: JSON.stringify({
-                    productTeam: productTeam,
-                    productDesign: productDesign,
-                    productYear: productYear,
+                    UserName: userName,
+                    Pmail: email,
+                    Password: password,
 
                 }),
                 credentials: "include"
@@ -39,18 +38,16 @@ export default function DialogAddProduct( props:AddDialogInterface ){
                 props.setRefresh( old => !old )
 
                 props.onClose
-                setProductName(`${productTeam} ${productDesign} ${productYear}`)   
                 
                 dispatch( openSnackBar({    //open the snackbar alert - successfull
-                    message: `product ${productName} added`,
+                    message: `user ${userName} added`,
                     severity: "success" ,
                 }))
                 console.log("user updated successfully")
                 
-                setProductTeam("")
-                setProductDesign("")
-                setProductYear("")
-                setProductName("")
+                setUserName("")
+                setEmail("")
+                setPassword("")
             }    
             else{
                 
@@ -77,17 +74,17 @@ export default function DialogAddProduct( props:AddDialogInterface ){
             maxWidth="xs" 
             fullWidth       
         >
-            <form onSubmit={handleAddProduct} style={{ marginLeft: '20px', marginRight: '20px' }}>
+            <form onSubmit={handleAddProduct} style={DialogStyles.formStyle}>
                 <DialogTitle>update user in the database</DialogTitle>
                 
                 <br/>
 
-                <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}>                        
-                    <DebouncedTextField label="user name: " type="text"     setValue={ setProductTeam }/>
+                <DialogContent sx={DialogStyles.dialogContentSx}>                        
+                    <DebouncedTextField label={DialogAddUsersFields.userName.label} type={DialogAddUsersFields.userName.type}   setValue={setUserName }/>
                     
-                    <DebouncedTextField label="email: "     type="text"     setValue={ setProductDesign } />
+                    <DebouncedTextField label={DialogAddUsersFields.email.label}    type={DialogAddUsersFields.email.type}      setValue={ setEmail }/>
                     
-                    <DebouncedTextField label="password: "  type="text"     setValue={ setProductYear } />
+                    <DebouncedTextField label={DialogAddUsersFields.password.label} type={DialogAddUsersFields.password.type}   setValue={ setPassword }/>
                     
                 </DialogContent>
 

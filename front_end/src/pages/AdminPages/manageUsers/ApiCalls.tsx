@@ -2,7 +2,7 @@ import fetchWithValidation from "../../../utils/Api/fetchWithValidation"
 
 export const fetchUsers = async (paginationModel: { page: number , pageSize: number } ):Promise<any> => {
     try {
-        const responce = await fetchWithValidation(`${import.meta.env.VITE_API_URL}/products/page/${paginationModel.page+1}`,
+        const responce = await fetchWithValidation(`${import.meta.env.VITE_API_URL}/getUsers/page/${paginationModel.page+1}`,
         {
             method: "GET",
             credentials: "include"

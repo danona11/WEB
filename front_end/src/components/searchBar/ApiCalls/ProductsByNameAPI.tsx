@@ -4,7 +4,7 @@ import CartItem from "../../../interfaces/CartItemInterface";
 export const CallGetProductsByNameAPI = async( prodName:string , page:number ): Promise<{ prodsList:CartItem[] , maxPage:number}> => {
         
     try {
-        const responce = await fetchWithValidation(`${import.meta.env.VITE_API_URL}/searchProductsByName/${prodName}`, {
+        const responce = await fetchWithValidation(`${import.meta.env.VITE_API_URL}/searchProductsByName/${prodName}/page/${page}`, {
             method: "GET",
             credentials: "include"
         })

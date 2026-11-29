@@ -21,7 +21,7 @@ export const fetchProductsCategories = async():Promise<any> => {
 
 export const fetchProducts = async( page:number ):Promise<any> => {
     try {
-        const responce = await fetchWithValidation(`${import.meta.env.VITE_API_URL}/products/page/${page}`,
+        const responce = await fetchWithValidation(`${import.meta.env.VITE_API_URL}/getProducts/page/${page}`,
         {
             method: "GET",
             credentials: "include"

@@ -52,7 +52,7 @@ export default function SearchBar( { onSubmitSearch , page , setPage }:SearchInp
     return(
 
         <DebouncedTextField
-            label="search..."
+            label="🔍 search..."
             type="text"
             setValue={setSearchInput}
         />

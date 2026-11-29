@@ -6,7 +6,7 @@ import { AdminProductsActions } from "../../../utils/AdminActions/AdminProductsA
 import { useAppDispatch } from "../../../Redux/ReduxHooks";
 import { openSnackBar } from "../../../Redux/ReduxPopupSlice";
 import {fetchProducts} from "./ApiCalls"
-import * as styles from "../Styles"
+import * as styles from "../manageUsers/Styles"
 // import * as constants from "./Constants"
 
 export default function ManageProductsPage(){

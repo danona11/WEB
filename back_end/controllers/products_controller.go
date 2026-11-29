@@ -127,7 +127,7 @@ func SearchProductByID(ctx *gin.Context) {
 }
 
 // getting products by the name:
-func SearchProductByName(ctx *gin.Context) {
+func SearchProductsByName(ctx *gin.Context) {
 	//getting the products id off the URL:
 	prodName := ctx.Param("name")
 	

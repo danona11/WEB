@@ -1,15 +1,15 @@
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, ToggleButton, Typography } from "@mui/material";
-import DebouncedTextField from "../DebouncedTextField";
+import DebouncedTextField from "../../../components/DebouncedTextField";
 import { FormEvent, useState } from "react";
-import fetchWithValidation from "../../utils/Api/fetchWithValidation";
-import { useAppDispatch } from "../../Redux/ReduxHooks";
-import { openSnackBar } from "../../Redux/ReduxPopupSlice";
+import fetchWithValidation from "../../../utils/Api/fetchWithValidation";
+import { useAppDispatch } from "../../../Redux/ReduxHooks";
+import { openSnackBar } from "../../../Redux/ReduxPopupSlice";
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff'
-import AddDialogInterface from "../../interfaces/DialogInterface";
+import AddDialogInterface from "../../../interfaces/DialogInterface";
 
 
-export default function DialogAddUsers( props:AddDialogInterface ){           
+export default function DialogAddUser( props:AddDialogInterface ){           
       
     const [userName , setUserName] = useState<string>("")
     const [email , setEmail] = useState<string>("")

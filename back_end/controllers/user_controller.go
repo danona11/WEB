@@ -223,7 +223,6 @@ func DeleteUser(ctx *gin.Context) {
 	ctx.JSON(200, gin.H{"message": "successfully deleted user"})
 }
 
-
 func SearchUserByID(ctx *gin.Context) {
 	//getting the products id off the URL:
 	id_str := ctx.Param("id")
@@ -245,21 +244,49 @@ func SearchUserByID(ctx *gin.Context) {
 	ctx.JSON(200, gin.H{"User": user})
 }
 
-
-
-
 func SearchUsersByName(ctx *gin.Context) {
 	//getting the products id off the URL:
-	prodName := ctx.Param("name")
+	userName := ctx.Param("name")
+	
+	var usersPerPage int = viper.GetInt("pagination_per_page") //get the const number of kits per page from the config file
+	
+	pageString := ctx.Param("page") //take the page num from the url
+	page, err := strconv.Atoi(pageString)
+	if err != nil || page < 1 { //incase of an uknown page number - go to page 1
+		page = 1
+	}
 
-	var prodsList []models.Product
+	var usersList []models.User
 
-	//will show all the products that have that string: (ilike = not case sensetive)
-	result := initializers.DB_ptr.Where("product_name ILIKE ?", "%"+prodName+"%").Limit(viper.GetInt("pagination_per_page")).Find(&prodsList)
+	var totalProducts int64
+	initializers.DB_ptr.Model(&models.Product{}).Where("user_name ILIKE ?", "%"+userName+"%").Count(&totalProducts) //total products in the DB
+	
+	
+	offset := (page - 1) * usersPerPage                                                                       //the first prod in the page
+	result := initializers.DB_ptr.Where("user_name ILIKE ?", "%"+userName+"%").Order("user_id asc").Limit(usersPerPage).Offset(offset).Find(&usersList) //limit of kitsPerPage constant prods per page - pagingtation
 	if result.Error != nil {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "failed to fetch products"})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "failed to fetch products in page " + pageString})
 		return
 	}
 
-	ctx.JSON(200, gin.H{"Products": prodsList})
+	maxPage := 1
+	if totalProducts > 0 {
+		maxPage = int((totalProducts + int64(usersPerPage-1)) / int64(usersPerPage)) //calculate the max page number - if there are 13 products and 6 per page, maxPage = 3
+	}
+	
+	var response []dto.GetUsersResponse
+	for _, userIndex := range usersList {
+
+		user := dto.GetUsersResponse{
+
+			UserID: userIndex.UserID, 
+			UserName: userIndex.UserName,
+			Email: userIndex.Email,
+			Permissions: userIndex.Permissions,
+			CreatedAt: userIndex.CreatedAt,
+		}
+		response = append(response, user)
+	}
+
+	ctx.JSON(200, gin.H{"Users": response, "MaxPage": maxPage, "usersPerPage": usersPerPage})
 }
