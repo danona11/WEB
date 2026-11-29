@@ -224,20 +224,20 @@ func DeleteUser(ctx *gin.Context) {
 }
 
 func SearchUserByID(ctx *gin.Context) {
-	//getting the products id off the URL:
+	//getting the user id off the URL:
 	id_str := ctx.Param("id")
 	
-	prod_id, err := strconv.ParseUint(id_str, 10, 64)
+	userID, err := strconv.ParseUint(id_str, 10, 64)
 	if err != nil {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "invalid product ID"})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "invalid user ID"})
 		return
 	}
 
-	var user models.Product
+	var user models.User
 	//will show the first user that meets the search conditions:
-	result := initializers.DB_ptr.Where("user_id = ?", prod_id).First(&user)
+	result := initializers.DB_ptr.Where("user_id = ?", userID).First(&user)
 	if result.Error != nil {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "failed to fetch products"})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "failed to fetch users from the DB"})
 		return
 	}
 
@@ -258,8 +258,8 @@ func SearchUsersByName(ctx *gin.Context) {
 
 	var usersList []models.User
 
-	var totalProducts int64
-	initializers.DB_ptr.Model(&models.Product{}).Where("user_name ILIKE ?", "%"+userName+"%").Count(&totalProducts) //total products in the DB
+	var totalUsers int64
+	initializers.DB_ptr.Model(&models.Product{}).Where("user_name ILIKE ?", "%"+userName+"%").Count(&totalUsers) //total products in the DB
 	
 	
 	offset := (page - 1) * usersPerPage                                                                       //the first prod in the page
@@ -270,8 +270,8 @@ func SearchUsersByName(ctx *gin.Context) {
 	}
 
 	maxPage := 1
-	if totalProducts > 0 {
-		maxPage = int((totalProducts + int64(usersPerPage-1)) / int64(usersPerPage)) //calculate the max page number - if there are 13 products and 6 per page, maxPage = 3
+	if totalUsers > 0 {
+		maxPage = int((totalUsers + int64(usersPerPage-1)) / int64(usersPerPage)) //calculate the max page number - if there are 13 products and 6 per page, maxPage = 3
 	}
 	
 	var response []dto.GetUsersResponse
