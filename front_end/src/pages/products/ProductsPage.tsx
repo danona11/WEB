@@ -13,6 +13,9 @@ import { fetchGetProductsByFilters, getProductValidFields } from './ProductApiCa
 import * as Styles from './ProductStyles'
 import * as Constants from './ProductConstants'
 import FilterAltIcon from '@mui/icons-material/FilterAlt';
+import ProductFilters from "../../interfaces/ProductFiltersInterface";
+import FilterPopup from "../../components/popups/ProductsFilter/ProductsFilterPopup";
+
 
 export default function ProductsPage() {
 
@@ -24,12 +27,17 @@ export default function ProductsPage() {
     const [maxPage, setMaxPage] = useState<number>(1)
     
     const [isSearching , setIsSearching] = useState<boolean>(false)
-    const [isFiltering , setIsFiltering] = useState<boolean>(false)
-    const [teamsFilters , setTeamsFilters] = useState<string[]>([])
-    const [designsFilters , setDesignsFilters] = useState<string[]>([])
-    const [maxYearFilter , setMaxYearFilter] = useState<number>(2026)//take from viper
-    const [minYearFilter , setMinYearFilter] = useState<number>(2020)
+    
+    const [openFilterPopup , setOpenFilterPopup] = useState<boolean>(false)
+    const [ currentFilters , setCurrentFilters ] = useState<ProductFilters>({
+        ProductTeams: [],
+        ProductDesigns: [],
+        ProductMinYear: 0,
+        ProductMaxYear: 0,
+    })
 
+    const isFiltering = ( currentFilters.ProductTeams.length > 0 || currentFilters.ProductDesigns.length > 0 || currentFilters.ProductMinYear !== 0 || currentFilters.ProductMaxYear !== 0 )
+   
     //get the username on every rerender
     //if the user logs out and logs in with another user - the cart will be updated to the new user
     const RamUserName = useAppSelector( (state) => state.user.SliceUserName )
@@ -66,17 +74,11 @@ export default function ProductsPage() {
 
         const handleFetchProducts = async() =>{
 
-            const data = await fetchGetProductsByFilters(page, {
-                teamsFilter: teamsFilters,
-                designsFilter: designsFilters,
-                minYearFilter: minYearFilter,
-                maxYearFilter: maxYearFilter
-            })
-
+            const data = await fetchGetProductsByFilters(page , currentFilters )
             if ( data !== null ) {
 
-                setProductsList( data.Products )
-                setMaxPage( data.MaxPage )
+                setProductsList( data.Products || [])
+                setMaxPage( data.MaxPage || 1 )
             
             }else{
                 return
@@ -85,23 +87,7 @@ export default function ProductsPage() {
         }
 
         handleFetchProducts()
-    }, [page , isSearching ])//if the user is done searching, run again  
-
-    useEffect(() => {
-        
-        const handleFetchProductsValidFilters = async() => {
-
-            const data = await getProductValidFields()
-
-            setTeamsFilters( data.ValidTeams )
-            setDesignsFilters( data.ValidDesigns )
-            setMaxYearFilter( data.ValidMaxYear )
-            setMinYearFilter( data.ValidMinYear)
-        }
-        handleFetchProductsValidFilters()
-    }, [isFiltering])
-    
-
+    }, [page , isSearching , currentFilters ])//if the user is done searching/filtering , run again  
 
     const handleAddToCart = (prod:CartItem) => {
         
@@ -191,11 +177,17 @@ export default function ProductsPage() {
         }
     }
 
+    const handleOnSubmitFilters = ( newFilters: ProductFilters ) => {
+        setIsSearching(false)
+        setCurrentFilters(newFilters)
+        setPage(1)
+    }
+
     return (
         <Box className="productsPageBox" sx={ Styles.pageBoxSx }>
 
             <SearchBar onSubmitSearch={handleShowSearch} searchType={"products"}  page={page} setPage={ setPage } />
-            <IconButton onClick={ () => ( setIsFiltering(true) ) }>
+            <IconButton onClick={ () => ( setOpenFilterPopup(true) ) }>
                 <FilterAltIcon/>
             </IconButton>
             <Grid container spacing={3} sx={ GridContainerStyle }>
@@ -296,6 +288,14 @@ export default function ProductsPage() {
                     />
                 </Stack>
             </Box>
+
+            <FilterPopup
+                open={openFilterPopup}
+                onClose={() => setOpenFilterPopup(false)}
+                currentFilters={currentFilters}
+                onSubmit={handleOnSubmitFilters}
+            />
+            
         </Box> 
     )
 }

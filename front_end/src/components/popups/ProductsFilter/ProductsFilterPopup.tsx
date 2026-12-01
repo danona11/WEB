@@ -5,6 +5,7 @@ import { FetchGetProductFilters } from "./callProductFiltersAPI/FetchProductFilt
 import { useAppDispatch } from "../../../Redux/ReduxHooks";
 import { openSnackBar } from "../../../Redux/ReduxPopupSlice";
 import { getProductValidFields } from "../../../pages/products/ProductApiCalls";
+import * as Styles from "./Styles";
 
 interface FilterPopupProps {
     open: boolean
@@ -20,22 +21,21 @@ export default function FilterPopup( { open, onClose, currentFilters, onSubmit }
     const [validMinYear, setValidMinYear] = useState<number>(2020);
     const [validMaxYear, setValidMaxYear] = useState<number>(2026);
 
-    const [teams, setTeams] = useState<string[]>(currentFilters.ProductTeams)
-    const [designs, setDesigns] = useState<string[]>(currentFilters.ProductDesigns)
-    const [minYear, setMinYear] = useState<number>(currentFilters.ProductMinYear)
-    const [maxYear, setMaxYear] = useState<number>(currentFilters.ProductMaxYear)
-
+    const [teams, setTeams] = useState<string[]>(currentFilters?.ProductTeams ?? [])
+    const [designs, setDesigns] = useState<string[]>(currentFilters?.ProductDesigns ?? [])
+    const [minYear, setMinYear] = useState<number>(currentFilters?.ProductMinYear ?? 0)
+    const [maxYear, setMaxYear] = useState<number>(currentFilters?.ProductMaxYear ?? 0)
     const dispatch = useAppDispatch()
 
     useEffect(() => {   //fetch the filters when popup opens   
         if (!open) return
 
         //sync with the current filters when popup opens:
-        setTeams( currentFilters.ProductTeams)
-        setDesigns( currentFilters.ProductDesigns)
-        setMinYear( currentFilters.ProductMinYear ? currentFilters.ProductMinYear : validMinYear)
-        setMaxYear( currentFilters.ProductMaxYear ? currentFilters.ProductMaxYear : validMaxYear)
-
+        setTeams(currentFilters?.ProductTeams ?? [])
+        setDesigns(currentFilters?.ProductDesigns ?? [])
+        setMinYear(currentFilters?.ProductMinYear ?? 0)
+        setMaxYear(currentFilters?.ProductMaxYear ?? 0)
+        
         const fetchValidFields = async () => {
             
             const data:any = await getProductValidFields()
@@ -86,7 +86,7 @@ export default function FilterPopup( { open, onClose, currentFilters, onSubmit }
             <DialogTitle>filter products</DialogTitle>
 
             <form onSubmit={handleSubmit}>
-                <DialogContent sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+                <DialogContent sx={Styles.dialogContentSx}>
                     <FormControl fullWidth>
                         <InputLabel>teams</InputLabel>
                         <Select
@@ -149,7 +149,7 @@ export default function FilterPopup( { open, onClose, currentFilters, onSubmit }
 
                 </DialogContent>
 
-                <DialogActions sx={{ justifyContent: "space-between", px: 3, pb: 2 }}>
+                <DialogActions sx={Styles.dialogActionsSx}>
                     <Button onClick={handleClear} color="error">
                         clear filters
                     </Button>
