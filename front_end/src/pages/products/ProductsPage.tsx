@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import {Box,Button,Grid,Pagination,Stack,Typography, Card , CardMedia, CardContent, CardActions, IconButton, FormControl, InputLabel, Select, MenuItem} from "@mui/material";
+import {Box,Button,Grid,Pagination,Stack,Typography, Card , CardMedia, CardContent, CardActions, IconButton, FormControl, InputLabel, Select, MenuItem, Dialog, DialogTitle, DialogContent} from "@mui/material";
 import AddShoppingCartOutlinedIcon from '@mui/icons-material/AddShoppingCartOutlined';
 import CartItem from "../../interfaces/CartItemInterface";
 import { formatProductName } from '../../utils/Format'
@@ -9,9 +9,10 @@ import { GridContainerStyle } from "../../globalStyles/GridStyle";
 import { useAppSelector, useAppDispatch } from "../../Redux/ReduxHooks";
 import { openSnackBar } from "../../Redux/ReduxPopupSlice";
 import SearchBar from "../../components/searchBar/SearchBar";
-import {fetchProductsCategories, fetchProducts } from './ProductApiCalls'
+import { fetchGetProductsByFilters, getProductValidFields } from './ProductApiCalls'
 import * as Styles from './ProductStyles'
 import * as Constants from './ProductConstants'
+import FilterAltIcon from '@mui/icons-material/FilterAlt';
 
 export default function ProductsPage() {
 
@@ -21,14 +22,13 @@ export default function ProductsPage() {
     const [amountToAdd, setAmountToAdd] = useState<Record<number,number>>({})   //list of all cards in page- each card has { key(prodID): value(amountToAdd) }
     const [myCartList, setMyCartList ] = useState<CartItem[]>([])
     const [maxPage, setMaxPage] = useState<number>(1)
-
+    
+    const [isSearching , setIsSearching] = useState<boolean>(false)
+    const [isFiltering , setIsFiltering] = useState<boolean>(false)
     const [teamsFilters , setTeamsFilters] = useState<string[]>([])
     const [designsFilters , setDesignsFilters] = useState<string[]>([])
-    const [maxYearFilter , setMaxYearFilter] = useState<string[]>([])
-    const [minYearFilter , setMinYearFilter] = useState<string[]>([])
-
-    const [isSearching , setIsSearching] = useState<Boolean>(false)
-    const [isFiltering , setIsFiltering] = useState<Boolean>(false)
+    const [maxYearFilter , setMaxYearFilter] = useState<number>(2026)//take from viper
+    const [minYearFilter , setMinYearFilter] = useState<number>(2020)
 
     //get the username on every rerender
     //if the user logs out and logs in with another user - the cart will be updated to the new user
@@ -66,7 +66,12 @@ export default function ProductsPage() {
 
         const handleFetchProducts = async() =>{
 
-            const data = await fetchProducts(page)
+            const data = await fetchGetProductsByFilters(page, {
+                teamsFilter: teamsFilters,
+                designsFilter: designsFilters,
+                minYearFilter: minYearFilter,
+                maxYearFilter: maxYearFilter
+            })
 
             if ( data !== null ) {
 
@@ -86,7 +91,7 @@ export default function ProductsPage() {
         
         const handleFetchProductsValidFilters = async() => {
 
-            const data = await fetchProductsCategories()
+            const data = await getProductValidFields()
 
             setTeamsFilters( data.ValidTeams )
             setDesignsFilters( data.ValidDesigns )
@@ -96,6 +101,8 @@ export default function ProductsPage() {
         handleFetchProductsValidFilters()
     }, [isFiltering])
     
+
+
     const handleAddToCart = (prod:CartItem) => {
         
         const cartID = `${RamUserName}'s_cart`
@@ -188,7 +195,9 @@ export default function ProductsPage() {
         <Box className="productsPageBox" sx={ Styles.pageBoxSx }>
 
             <SearchBar onSubmitSearch={handleShowSearch} searchType={"products"}  page={page} setPage={ setPage } />
-
+            <IconButton onClick={ () => ( setIsFiltering(true) ) }>
+                <FilterAltIcon/>
+            </IconButton>
             <Grid container spacing={3} sx={ GridContainerStyle }>
                 
                 {productsList.length > 0 ? (
@@ -287,6 +296,6 @@ export default function ProductsPage() {
                     />
                 </Stack>
             </Box>
-        </Box>
+        </Box> 
     )
 }

@@ -1,35 +1,43 @@
 package utils
-import 	(
-    "github.com/spf13/viper"
+
+import (
+	"github.com/spf13/viper"
 )
 
-var MaxYear int = viper.GetInt("max_kit_year")
-var MinYear int = viper.GetInt("min_kit_year")
+func GetMaxYear() int {
+	return viper.GetInt("max_kit_year")
+}
 
-var ValidDesigns []string = viper.GetStringSlice("kit_designs")
+func GetMinYear() int {
+	return viper.GetInt("min_kit_year")
+}
 
+func GetValidDesigns() []string {
+	return viper.GetStringSlice("kit_designs")
+}
+
+func GetValidTeams() []string {
+	return viper.GetStringSlice("kit_teams")
+}
 
 func IsValidDesign(design string) bool {
-
-    for _, des := range ValidDesigns{
-        if des == design{
-            return true
-        }
-    }
-    return false
+	for _, des := range GetValidDesigns() {
+		if des == design {
+			return true
+		}
+	}
+	return false
 }
 
-func IsValidYear(year int) bool{
-    return ( year<=MaxYear && year>=MinYear )
-    
+func IsValidTeam(team string) bool {
+	for _, t := range GetValidTeams() {
+		if t == team {
+			return true
+		}
+	}
+	return false
 }
 
-func GetValidYears() []int{
-    var ValidYears []int
-
-    for year := MinYear ; year <=MaxYear ; year++ {
-        ValidYears = append(ValidYears, year)
-    }
-
-    return ValidYears
+func IsValidYear(year int) bool {
+	return year <= GetMaxYear() && year >= GetMinYear()
 }

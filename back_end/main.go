@@ -54,7 +54,8 @@ func main() {
 	protectedRoutes.GET("/getProducts/page/:page", controllers.GetProductsPagination)
 	protectedRoutes.GET("/searchProductById/:id", controllers.SearchProductByID)
 	protectedRoutes.GET("/searchProductsByName/:name/page/:page", controllers.SearchProductsByName)
-	protectedRoutes.GET("/getProductsCategories", controllers.GetProductValidFields)
+	protectedRoutes.GET("/getProductValidFields", controllers.GetProductValidFields)
+	protectedRoutes.POST("/getProductsByFilters/page/:page", controllers.GetProductsByFilters)
 
 	//receipts controllers:
 	protectedRoutes.POST("/checkOutCart", controllers.CreateReceipt)

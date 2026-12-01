@@ -38,7 +38,7 @@ export const popupsSlice = createSlice({
 
             state.SnackBarOpen = false
 
-        }
+        },
     }
 })
 
