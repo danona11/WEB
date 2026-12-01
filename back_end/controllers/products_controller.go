@@ -254,6 +254,9 @@ func GetProductsByFilters(ctx *gin.Context){
 	maxYearFilter := prodFilters.ProductMaxYear
 	minYearFilter := prodFilters.ProductMinYear
 
+	consoleLog := fmt.Sprintf("teamsFilters: %v, designsFilters: %v, maxYearFilter: %d, minYearFilter: %d", teamsFilters, designsFilters, maxYearFilter, minYearFilter)
+	fmt.Println(consoleLog , "filters:", prodFilters )
+
 	if len(teamsFilters) == 0 {	//if no filter for this field = utils.ValidTeams
 		teamsFilters = utils.GetValidTeams()
 	
@@ -264,6 +267,7 @@ func GetProductsByFilters(ctx *gin.Context){
 				ctx.JSON(http.StatusBadRequest, gin.H{"error": "Invalid team - must be one of the valid teams"})
 				return
 			}
+
 		}
 	}
 

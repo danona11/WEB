@@ -1,12 +1,12 @@
 import ProductFilters from '../../interfaces/ProductFiltersInterface'
 import fetchWithValidation from '../../utils/Api/fetchWithValidation'
 
-
-export const fetchGetProductsByFilters = async( page:number , filters:ProductFilters ):Promise<any> => {
+export const fetchGetProductsByFilters = async( page:number , filters:ProductFilters ) => {
     try {
         const responce = await fetchWithValidation(`${import.meta.env.VITE_API_URL}/getProductsByFilters/page/${page}`,
         {
             method: "POST",
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify(filters),
             credentials: "include",
         })
@@ -23,8 +23,7 @@ export const fetchGetProductsByFilters = async( page:number , filters:ProductFil
     }
 }
 
-
-export const getProductValidFields = async():Promise<any> => {
+export const getProductValidFields = async() => {
     try {
         const responce = await fetchWithValidation(`${import.meta.env.VITE_API_URL}/getProductValidFields`,
         {
