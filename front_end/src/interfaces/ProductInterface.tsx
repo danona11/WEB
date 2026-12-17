@@ -1,10 +1,10 @@
 export default interface Product{
     ProductID: number
-    ProductName: string
     ProductTeam: string
     ProductDesign: string
     ProductYear: number
-    ProductPrice: number
+    ProductName: string
     ProductStock: number
+    ProductPrice: number
     ProductPhotoURL: string
 }

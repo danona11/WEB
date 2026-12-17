@@ -1,4 +1,5 @@
 import fetchWithValidation from "../../../utils/Api/fetchWithValidation";
+import Product from "../../../interfaces/ProductInterface";
 import CartItem from "../../../interfaces/CartItemInterface";
 
 export const CallGetProductByIdAPI = async( prodID:number ): Promise<CartItem[]> =>{

@@ -2,16 +2,18 @@ import CartItem from "./CartItemInterface"
 import UserInterface from "./UserInterface"
 
 export type SearchBarInput = (
+
     | {
-        onSubmitSearch: ( result: { prodsList: CartItem[] , maxPage: number } | null ) => void
         searchType: "products"
+
+        onSubmitSearch: ( result: { prodsList: CartItem[] , maxPage: number } | null ) => void
         page: number
         setPage: ( page: number ) => void
     
     } | {
+        searchType: "users"
 
         onSubmitSearch: ( result: { usersList: UserInterface[] , maxPage: number } | null ) => void
-        searchType: "users"
         page: number
         setPage: ( page: number ) => void
     

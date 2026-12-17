@@ -11,6 +11,7 @@ import NavBar from './components/NavBar';
 import LoginPopup from "./components/popups/LoginPopup";
 import ReceipsPage from "./pages/receipts/ReceipsPage"
 import { SnackBar } from "./components/AlertSnackBar"
+import ProductDetailsPage from "./pages/productDetails/ProductDetailsPage";
 
 function NavbarLayout() {
     return ( 
@@ -60,6 +61,12 @@ export default function App() {
                     <Route path="/products" element={
                         <ProtectedRoutes isAdminRoute={false}>
                             <ProductsPage />
+                        </ProtectedRoutes>
+                    }/>
+
+                    <Route path="/products/:id" element={
+                        <ProtectedRoutes isAdminRoute={false}>
+                            <ProductDetailsPage />
                         </ProtectedRoutes>
                     }/>
 

@@ -1,7 +1,6 @@
 import { FormEvent, useEffect, useState } from "react";
 import { Button, Checkbox, Dialog,DialogActions,DialogContent, DialogTitle,FormControl,InputLabel,ListItemText,MenuItem,Select,TextField,} from "@mui/material";
 import ProductFilters from "../../../interfaces/ProductFiltersInterface";
-import { FetchGetProductFilters } from "./callProductFiltersAPI/FetchProductFilters";
 import { useAppDispatch } from "../../../Redux/ReduxHooks";
 import { openSnackBar } from "../../../Redux/ReduxPopupSlice";
 import { getProductValidFields } from "../../../pages/products/ProductApiCalls";
@@ -35,7 +34,7 @@ export default function FilterPopup( { open, onClose, currentFilters, onSubmit }
         setDesigns(currentFilters?.ProductDesigns ?? [])
         setMinYear(currentFilters?.ProductMinYear ?? 0)
         setMaxYear(currentFilters?.ProductMaxYear ?? 0)
-        
+
         const fetchValidFields = async () => {
             
             const data:any = await getProductValidFields()

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import {Box,Button,Grid,Pagination,Stack,Typography, Card , CardMedia, CardContent, CardActions, IconButton, FormControl, InputLabel, Select, MenuItem, Dialog, DialogTitle, DialogContent} from "@mui/material";
+import {Box,Button,Grid,Pagination,Stack,Typography, Card , CardMedia, CardContent, CardActions, CardActionArea ,IconButton, FormControl, InputLabel, Select, MenuItem, Dialog, DialogTitle, DialogContent} from "@mui/material";
 import AddShoppingCartOutlinedIcon from '@mui/icons-material/AddShoppingCartOutlined';
 import CartItem from "../../interfaces/CartItemInterface";
 import { formatProductName } from '../../utils/Format'
@@ -15,6 +15,7 @@ import * as Constants from './ProductConstants'
 import FilterAltIcon from '@mui/icons-material/FilterAlt';
 import ProductFilters from "../../interfaces/ProductFiltersInterface";
 import FilterPopup from "../../components/popups/ProductsFilter/ProductsFilterPopup";
+import { useNavigate } from "react-router-dom";
 
 
 export default function ProductsPage() {
@@ -41,6 +42,8 @@ export default function ProductsPage() {
     //get the username on every rerender
     //if the user logs out and logs in with another user - the cart will be updated to the new user
     const RamUserName = useAppSelector( (state) => state.user.SliceUserName )
+
+    const nav = useNavigate()  //navigate to product page when clicking on a product card
 
     useEffect(() => {
         const cartID = Constants.GetCartKey(RamUserName)
@@ -183,13 +186,16 @@ export default function ProductsPage() {
         setPage(1)
     }
 
+
     return (
         <Box className="productsPageBox" sx={ Styles.pageBoxSx }>
 
             <SearchBar onSubmitSearch={handleShowSearch} searchType={"products"}  page={page} setPage={ setPage } />
+            
             <IconButton onClick={ () => ( setOpenFilterPopup(true) ) }>
                 <FilterAltIcon/>
             </IconButton>
+            
             <Grid container spacing={3} sx={ GridContainerStyle }>
                 
                 {productsList.length > 0 ? (
@@ -205,37 +211,40 @@ export default function ProductsPage() {
                             <Grid size={{ xs: 12, sm: 6, md: 4 }} key={prod.ProductID}>                                
                                
                                 <Card className="prodCard" sx={ Styles.cardSx(outOfStock) }>
-                                    <CardMedia  
-                                        component="img" 
-                                        image={prod.ProductPhotoURL || Constants.defaultKitImage} 
-                                        sx={Styles.cardImageSx}
-                                    />
+                                    
+                                    <CardActionArea onClick={ () => ( nav(`/products/${prod.ProductID}`) ) } >    
+                                        <CardMedia
+                                            component="img" 
+                                            image={prod.ProductPhotoURL || Constants.defaultKitImage} 
+                                            sx={Styles.cardImageSx}
+                                        />
 
-                                    <CardContent>
-                                        <Typography variant="h4" sx={Styles.centeredTextSx(outOfStock)}>
-                                            { formatProductName(prod.ProductName) }
-                                        </Typography>
+                                        <CardContent>
+                                            <Typography variant="h4" sx={Styles.centeredTextSx(outOfStock)}>
+                                                { formatProductName(prod.ProductName) }
+                                            </Typography>
 
-                                        <br/>
-                                        
-                                        <Typography variant="h6">
-                                            {prod.ProductPrice} {Constants.CardContent.currency}
-                                        </Typography>
+                                            <br/>
+                                            
+                                            <Typography variant="h6">
+                                                {prod.ProductPrice} {Constants.CardContent.currency}
+                                            </Typography>
 
-                                        <br/>
+                                            <br/>
 
-                                        <Typography variant="h6">
-                                            {Constants.CardContent.amountInCart} {productAmountInCart}
-                                        </Typography>
-                                        
-                                        <br/>
+                                            <Typography variant="h6">
+                                                {Constants.CardContent.amountInCart} {productAmountInCart}
+                                            </Typography>
+                                            
+                                            <br/>
 
-                                        <Typography variant="h6" color={ maxedOutInCart ? Constants.CardContent.colorMaxedOutInCart : Constants.CardContent.colorNotMaxedOutInCart }>
-                                            {Constants.CardContent.stockLeft} { prod.ProductStock }
-                                        </Typography>
+                                            <Typography variant="h6" color={ maxedOutInCart ? Constants.CardContent.colorMaxedOutInCart : Constants.CardContent.colorNotMaxedOutInCart }>
+                                                {Constants.CardContent.stockLeft} { prod.ProductStock }
+                                            </Typography>
 
 
-                                    </CardContent>  
+                                        </CardContent>  
+                                    </CardActionArea>
 
                                     <CardActions>
                                         <Box sx={ Styles.amountBoxSx }>
@@ -295,7 +304,7 @@ export default function ProductsPage() {
                 currentFilters={currentFilters}
                 onSubmit={handleOnSubmitFilters}
             />
-            
+
         </Box> 
     )
 }
