@@ -41,10 +41,9 @@ func SearchProductByID(ctx *gin.Context) {
 		ProductPhotoURL: prod.ProductPhotoURL,
 	}
 
-	if prod.ProductPhotoURL == "" {
-		prod.ProductPhotoURL = viper.GetString("default_kit_image")
+	if response.ProductPhotoURL == "" {
+		response.ProductPhotoURL = viper.GetString("default_kit_image")
 	}
 
-
-	ctx.JSON(200, gin.H{"Product": response})
+	ctx.JSON(http.StatusOK, gin.H{"Product": response})
 }

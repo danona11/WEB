@@ -1,7 +1,7 @@
-import ProductFilters from '../../interfaces/ProductFiltersInterface'
+import {ProductFilterRequest, ProductFilterResponse } from '../../interfaces/ProductFiltersInterface'
 import fetchWithValidation from '../../utils/Api/fetchWithValidation'
 
-export const fetchGetProductsByFilters = async( page:number , filters:ProductFilters ) => {
+export const GetProductsByFilters = async( page:number , filters:ProductFilterRequest ): Promise<ProductFilterResponse | null> => {
     try {
         const responce = await fetchWithValidation(`${import.meta.env.VITE_API_URL}/getProductsByFilters/page/${page}`,
         {
@@ -23,7 +23,7 @@ export const fetchGetProductsByFilters = async( page:number , filters:ProductFil
     }
 }
 
-export const getProductValidFields = async() => {
+export const GetProductValidFields = async() => {
     try {
         const responce = await fetchWithValidation(`${import.meta.env.VITE_API_URL}/getProductValidFields`,
         {

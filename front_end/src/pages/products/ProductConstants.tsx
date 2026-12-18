@@ -13,7 +13,7 @@ export const AddToCartButton = {
     colorInStock: "primary",
 	outOfStockText: "OUT OF STOCK",
 	maxedOutInCartText: "STOCK MAXED OUT IN CART",
-	addToCartText: "error checking-out",
+	addToCartText: "ADD TO CART",
 }
 
 export const OutOfStockColor = "#ffcccc"

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import {Box,Button,Grid,Pagination,Stack,Typography, Card , CardMedia, CardContent, CardActions, CardActionArea ,IconButton, FormControl, InputLabel, Select, MenuItem, Dialog, DialogTitle, DialogContent} from "@mui/material";
+import {Box,Button,Grid,Pagination,Stack,Typography, Card , CardMedia, CardContent, CardActions, CardActionArea ,IconButton } from "@mui/material";
 import AddShoppingCartOutlinedIcon from '@mui/icons-material/AddShoppingCartOutlined';
 import CartItem from "../../interfaces/CartItemInterface";
 import { formatProductName } from '../../utils/Format'
@@ -9,28 +9,30 @@ import { GridContainerStyle } from "../../globalStyles/GridStyle";
 import { useAppSelector, useAppDispatch } from "../../Redux/ReduxHooks";
 import { openSnackBar } from "../../Redux/ReduxPopupSlice";
 import SearchBar from "../../components/searchBar/SearchBar";
-import { fetchGetProductsByFilters, getProductValidFields } from './ProductApiCalls'
+import { GetProductsByFilters } from './ProductApiCalls'
 import * as Styles from './ProductStyles'
 import * as Constants from './ProductConstants'
 import FilterAltIcon from '@mui/icons-material/FilterAlt';
-import ProductFilters from "../../interfaces/ProductFiltersInterface";
 import FilterPopup from "../../components/popups/ProductsFilter/ProductsFilterPopup";
 import { useNavigate } from "react-router-dom";
+import Product from "../../interfaces/ProductInterface";
+import {ProductFilterRequest} from "../../interfaces/ProductFiltersInterface";
 
 
 export default function ProductsPage() {
 
     const dispatch = useAppDispatch()
-    const [productsList, setProductsList] = useState<CartItem[]>([])
+    const [productsList, setProductsList] = useState<Product[]>([])
     const [page, setPage] = useState<number>(1)
     const [amountToAdd, setAmountToAdd] = useState<Record<number,number>>({})   //list of all cards in page- each card has { key(prodID): value(amountToAdd) }
     const [myCartList, setMyCartList ] = useState<CartItem[]>([])
     const [maxPage, setMaxPage] = useState<number>(1)
     
     const [isSearching , setIsSearching] = useState<boolean>(false)
+    const [isLoading , setIsLoading] = useState<boolean>(false)
     
     const [openFilterPopup , setOpenFilterPopup] = useState<boolean>(false)
-    const [ currentFilters , setCurrentFilters ] = useState<ProductFilters>({
+    const [ currentFilters , setCurrentFilters ] = useState<ProductFilterRequest>({
         ProductTeams: [],
         ProductDesigns: [],
         ProductMinYear: 0,
@@ -77,24 +79,22 @@ export default function ProductsPage() {
 
         const handleFetchProducts = async() =>{
 
-            const data = await fetchGetProductsByFilters(page , currentFilters )
+            const data = await GetProductsByFilters(page , currentFilters )
             if ( data !== null ) {
 
                 setProductsList( data.Products || [])
                 setMaxPage( data.MaxPage || 1 )
-            
-            }else{
-                return
             }
+            setIsLoading(false)
 
         }
 
         handleFetchProducts()
     }, [page , isSearching , currentFilters ])//if the user is done searching/filtering , run again  
 
-    const handleAddToCart = (prod:CartItem) => {
+    const handleAddToCart = (prod:Product) => {
         
-        const cartID = `${RamUserName}'s_cart`
+        const cartID = Constants.GetCartKey(RamUserName)
 
         const amountInCart = AmountInCartByID(prod.ProductID)
 
@@ -127,7 +127,7 @@ export default function ProductsPage() {
                     ProductStock: prod.ProductStock,
                     AmountInCart: amountToAdd,
                     ProductPhotoURL: prod.ProductPhotoURL,
-                    
+
                 }
             ]
         }
@@ -167,20 +167,20 @@ export default function ProductsPage() {
         )
     }
 
-    const handleShowSearch = ( result: {prodsList: CartItem[] , maxPage:number } | null  ) => {
+    const handleShowSearch = ( result: {prodsList: Product[] , maxPage:number } | null  ) => {
         
         if( result !== null ){
             
             setIsSearching(true)
-            setProductsList( result.prodsList )
-            setMaxPage( result.maxPage )
+            setProductsList( result.prodsList || [] )
+            setMaxPage( result.maxPage || 1 )
         
         }else{
             setIsSearching(false)
         }
     }
 
-    const handleOnSubmitFilters = ( newFilters: ProductFilters ) => {
+    const handleOnSubmitFilters = ( newFilters: ProductFilterRequest ) => {
         setIsSearching(false)
         setCurrentFilters(newFilters)
         setPage(1)
@@ -192,7 +192,7 @@ export default function ProductsPage() {
 
             <SearchBar onSubmitSearch={handleShowSearch} searchType={"products"}  page={page} setPage={ setPage } />
             
-            <IconButton onClick={ () => ( setOpenFilterPopup(true) ) }>
+            <IconButton onClick={ () => ( setOpenFilterPopup(true) ) } color= { isFiltering ? ("primary") : ("default") } >
                 <FilterAltIcon/>
             </IconButton>
             
@@ -272,17 +272,22 @@ export default function ProductsPage() {
                                             { 
                                                 outOfStock ? Constants.AddToCartButton.outOfStockText :
                                                 maxedOutInCart ? Constants.AddToCartButton.maxedOutInCartText :
-                                                Constants.AddToCartButton.maxedOutInCartText
+                                                Constants.AddToCartButton.addToCartText
                                             }
                                         </Button>
+
                                     </CardActions>                
                                 </Card>
                             </Grid>
                         )
                     })
-                ) : (
+                ) :isLoading? (
                     <Typography variant="h6" component="h6" sx={Styles.loadingTextSx}>
                         fetching products - loading...
+                    </Typography>
+                ) : (
+                    <Typography variant="h6" component="h6" sx={Styles.loadingTextSx}>
+                        no products found
                     </Typography>
                 )}
             </Grid>

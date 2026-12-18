@@ -37,7 +37,10 @@ func GetProductsPagination(ctx *gin.Context) {
 		maxPage = int((totalProducts + int64(kitsPerPage-1)) / int64(kitsPerPage)) //calculate the max page number - if there are 13 products and 5 per page, maxPage = 3
 	}
 
-	var productsPaginationResponse dto.GetProductsPaginationResponse
+	productsPaginationResponse := dto.GetProductsPaginationResponse{
+		Products: []dto.GetProductsResponse{},
+	}
+
 	for _, product := range prodsList {
 
 		prod := dto.GetProductsResponse{
@@ -61,5 +64,5 @@ func GetProductsPagination(ctx *gin.Context) {
 	productsPaginationResponse.MaxPage = maxPage
 	productsPaginationResponse.ProductsPerPage = kitsPerPage
 
-	ctx.JSON(200, gin.H{ "ProductsPaginationResponse": productsPaginationResponse })
+	ctx.JSON(http.StatusOK, productsPaginationResponse)
 }

@@ -1,9 +1,9 @@
 import DebouncedTextField from "../DebouncedTextField";
 import { SetStateAction, useEffect, useState } from "react"
-import { CallGetProductByIdAPI } from "./ApiCalls/ProductByIdAPI";
-import { CallGetProductsByNameAPI } from "./ApiCalls/ProductsByNameAPI";
-import { CallGetUserByIdAPI } from "./ApiCalls/UserByIdAPI";
-import { CallGetUsersByNameAPI } from "./ApiCalls/UsersByNameAPI";
+import { CallGetProductByIdAPI } from "./ApiCalls/SearchProductByIdAPI";
+import { CallGetProductsByNameAPI } from "./ApiCalls/SearchProductsByNameAPI";
+import { CallGetUserByIdAPI } from "./ApiCalls/SearchUserByIdAPI";
+import { CallGetUsersByNameAPI } from "./ApiCalls/SearchUsersByNameAPI";
 import {SearchBarInput} from "../../interfaces/SearchbarInput";
 
 export default function SearchBar( { onSubmitSearch , searchType , page , setPage }:SearchBarInput )

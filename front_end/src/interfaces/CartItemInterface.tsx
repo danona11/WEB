@@ -1,11 +1,5 @@
-export default interface CartItem{
-    ProductID: number
-    ProductName: string
-    ProductTeam: string
-    ProductDesign: string
-    ProductYear: number
-    ProductPrice: number
-    ProductStock: number
+import Product from "./ProductInterface";
+
+export default interface CartItem extends Product {
     AmountInCart: number
-    ProductPhotoURL: string
 }

@@ -43,7 +43,9 @@ func SearchProductsByName(ctx *gin.Context) {
 		maxPage = int((totalProducts + int64(kitsPerPage-1)) / int64(kitsPerPage)) //calculate the max page number - if there are 13 products and 6 per page, maxPage = 3
 	}
 	
-	var response []dto.GetProductsResponse
+	productsPaginationResponse := dto.GetProductsPaginationResponse{
+		Products: []dto.GetProductsResponse{},
+	}
 	for _, product := range prodsList {
 
 		prod := dto.GetProductsResponse{
@@ -61,8 +63,11 @@ func SearchProductsByName(ctx *gin.Context) {
 			prod.ProductPhotoURL = viper.GetString("default_kit_image")
 		}
 
-		response = append(response, prod)
+		productsPaginationResponse.Products = append(productsPaginationResponse.Products, prod)
 	}
 
-	ctx.JSON(200, gin.H{"Products": response, "MaxPage": maxPage, "ProductsPerPage": kitsPerPage})
+	productsPaginationResponse.MaxPage = maxPage
+	productsPaginationResponse.ProductsPerPage = kitsPerPage
+
+	ctx.JSON(http.StatusOK, productsPaginationResponse)
 }

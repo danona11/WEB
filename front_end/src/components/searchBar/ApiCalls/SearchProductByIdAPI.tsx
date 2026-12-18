@@ -1,8 +1,7 @@
 import fetchWithValidation from "../../../utils/Api/fetchWithValidation";
 import Product from "../../../interfaces/ProductInterface";
-import CartItem from "../../../interfaces/CartItemInterface";
 
-export const CallGetProductByIdAPI = async( prodID:number ): Promise<CartItem[]> =>{
+export const CallGetProductByIdAPI = async( prodID:number ): Promise<Product[]> =>{
     try {
         const responce = await fetchWithValidation(`${import.meta.env.VITE_API_URL}/searchProductById/${prodID}`,
         {
